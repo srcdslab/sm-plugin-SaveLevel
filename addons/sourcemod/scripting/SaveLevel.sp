@@ -19,7 +19,7 @@ public Plugin myinfo =
 	name 			= "SaveLevel",
 	author 			= "BotoX",
 	description 		= "Saves players level on maps when they disconnect and restore them on connect.",
-	version 		= "2.4.9",
+	version 		= "2.4.10",
 	url 			= ""
 };
 
@@ -155,13 +155,14 @@ public void OnClientDisconnect(int client)
 		return;
 
 	char sTargets[128];
-	if(GetLevel(client, sTargets, sizeof(sTargets)))
+	char sUnused[1];
+	if(GetLevel(client, sTargets, sizeof(sTargets), sUnused, 0))
 	{
 		g_PlayerLevels.SetString(sSteamID, sTargets, true);
 	}
 }
 
-bool RestoreLevel(int client, const char[] sTarget, char[] sName = NULL_STRING, int NameLen = 0)
+bool RestoreLevel(int client, const char[] sTarget, char[] sName, int NameLen)
 {
 	if (!IsValidEntity(client) || !IsValidClient(client, false, false, false))
 		return false;
@@ -274,7 +275,7 @@ bool RestoreLevel(int client, const char[] sTarget, char[] sName = NULL_STRING, 
 	return true;
 }
 
-bool GetLevel(int client, char[] sTargets, int TargetsLen, char[] sNames = NULL_STRING, int NamesLen = 0)
+bool GetLevel(int client, char[] sTargets, int TargetsLen, char[] sNames, int NamesLen)
 {
 	if(!g_Config || !g_PlayerLevels || !IsClientInGame(client))
 		return false;
@@ -546,7 +547,7 @@ public Action Command_Level(int client, int args)
 		// Reset level first
 		if(Level)
 		{
-			if(!RestoreLevel(iTargets[i], "0"))
+			if(!RestoreLevel(iTargets[i], "0", sName, 0))
 			{
 				CReplyToCommand(client, "%s %t", PREFIX, "Reset Level Failed", iTargets[i]);
 				return Plugin_Handled;
